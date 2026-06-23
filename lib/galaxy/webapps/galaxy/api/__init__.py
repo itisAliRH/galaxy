@@ -151,11 +151,22 @@ def get_session(
     session_manager=cast(GalaxySessionManager, Depends(get_session_manager)),
     security: IdEncodingHelper = depends(IdEncodingHelper),
     galaxysession: str = Security(api_key_cookie),
+    app: StructuredApp = DependsOnApp,
 ) -> Optional[model.GalaxySession]:
     if galaxysession:
         session_key = security.decode_guid(galaxysession)
         if session_key:
-            return session_manager.get_session_from_session_key(session_key)
+            galaxy_session = session_manager.get_session_from_session_key(session_key)
+            if galaxy_session:
+                res = session_manager.validate_and_touch_session(
+                    galaxy_session,
+                    session_duration_minutes=app.config.session_duration,
+                )
+                if res.changed:
+                    session_manager.sa_session.add(galaxy_session)
+                    session_manager.sa_session.commit()
+                if res.is_valid:
+                    return galaxy_session
         # TODO: What should we do if there is no session? Since this is the API, maybe nothing is the right choice?
     return None
 

@@ -1,6 +1,5 @@
 """ """
 
-import datetime
 import inspect
 import logging
 import os
@@ -375,44 +374,31 @@ class GalaxyWebTransaction(base.DefaultWebTransaction, context.ProvidesHistoryCo
                 self.response.send_redirect(url_for("/static/user_disabled.html"))
             if config.require_login:
                 self._ensure_logged_in_user(session_cookie)
-            if config.session_duration:
-                # TODO DBTODO All ajax calls from the client need to go through
-                # a single point of control where we can do things like
-                # redirect/etc.  This is API calls as well as something like 40
-                # @web.json requests that might not get handled well on the
-                # clientside.
-                #
-                # Make sure we're not past the duration, and either log out or
-                # update timestamp.
-                now = utc_now()
-                if self.galaxy_session.last_action:
-                    expiration_time = self.galaxy_session.last_action + datetime.timedelta(
-                        minutes=config.session_duration
-                    )
+            now_val = utc_now()
+            res = self.session_manager.validate_and_touch_session(
+                self.galaxy_session,
+                session_duration_minutes=config.session_duration,
+                current_time=now_val,
+            )
+            if res.changed:
+                self.sa_session.add(self.galaxy_session)
+                self.sa_session.commit()
+
+            if not res.is_valid:
+                # Expiration time has passed.
+                self.handle_user_logout()
+                if self.environ.get("is_api_request", False):
+                    self.response.status = 401
+                    self.user = None
+                    self.galaxy_session = None
                 else:
-                    expiration_time = now
-                    self.galaxy_session.last_action = now - datetime.timedelta(seconds=1)
-                    self.sa_session.add(self.galaxy_session)
-                    self.sa_session.commit()
-                if expiration_time < now:
-                    # Expiration time has passed.
-                    self.handle_user_logout()
-                    if self.environ.get("is_api_request", False):
-                        self.response.status = 401
-                        self.user = None
-                        self.galaxy_session = None
-                    else:
-                        self.response.send_redirect(
-                            url_for(
-                                "/login/start",
-                                message="You have been logged out due to inactivity. Please log in again to continue using Galaxy.",
-                                status="info",
-                            )
+                    self.response.send_redirect(
+                        url_for(
+                            "/login/start",
+                            message="You have been logged out due to inactivity. Please log in again to continue using Galaxy.",
+                            status="info",
                         )
-                else:
-                    self.galaxy_session.last_action = now
-                    self.sa_session.add(self.galaxy_session)
-                    self.sa_session.commit()
+                    )
 
     @property
     def app(self):
