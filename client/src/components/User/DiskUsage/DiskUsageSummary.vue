@@ -92,7 +92,7 @@ onMounted(async () => {
         </b-alert>
         <b-container v-if="currentUser">
             <b-row v-if="isConfigLoaded && config.enable_quotas" class="justify-content-md-center">
-                <QuotaUsageSummary v-if="quotaUsages" :quota-usages="quotaUsages" />
+                <QuotaUsageSummary v-if="quotaUsages" :quota-url="config.quota_url" :quota-usages="quotaUsages" />
             </b-row>
             <h2 v-else id="basic-disk-usage-summary" class="text-center my-3">
                 You're using <b>{{ niceTotalDiskUsage }}</b> of disk space.
