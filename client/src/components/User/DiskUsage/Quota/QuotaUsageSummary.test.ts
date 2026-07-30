@@ -29,8 +29,8 @@ const FAKE_QUOTA_USAGES_LIST: QuotaUsage[] = [
     }),
 ];
 
-function mountQuotaUsageSummaryWith(quotaUsages: QuotaUsage[]) {
-    const wrapper = shallowMount(QuotaUsageSummary as object, { propsData: { quotaUsages }, localVue });
+function mountQuotaUsageSummaryWith(quotaUsages: QuotaUsage[], quotaUrl?: string) {
+    const wrapper = shallowMount(QuotaUsageSummary as object, { propsData: { quotaUsages, quotaUrl }, localVue });
     return wrapper;
 }
 
@@ -65,5 +65,20 @@ describe("QuotaUsageSummary.vue", () => {
         const wrapper = mountQuotaUsageSummaryWith(FAKE_UNLIMITED_QUOTA_USAGES);
         const summaryText = wrapper.find("h2").text();
         expect(summaryText).toContain("unlimited");
+    });
+
+    it("should not display the documentation link when no quota URL is configured", () => {
+        const wrapper = mountQuotaUsageSummaryWith(FAKE_QUOTA_USAGES_LIST);
+
+        expect(wrapper.find(".quota-learn-more").exists()).toBe(false);
+    });
+
+    it("should display the documentation link when a quota URL is configured", () => {
+        const quotaUrl = "https://galaxyproject.org/support/account-quotas/";
+        const wrapper = mountQuotaUsageSummaryWith(FAKE_QUOTA_USAGES_LIST, quotaUrl);
+        const link = wrapper.find(".quota-learn-more");
+
+        expect(link.exists()).toBe(true);
+        expect(link.attributes("href")).toBe(quotaUrl);
     });
 });
