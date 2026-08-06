@@ -1,0 +1,304 @@
+{
+    "_comment": [
+        "Fictional researchers whose affiliations, research interests and content titles are",
+        "modelled on the kind of public work visible on usegalaxy.eu and in the Galaxy Training",
+        "Network. Every name, email, ORCID and link here is invented for local development.",
+        "Nothing in this file describes a real person."
+    ],
+    "personas": [
+        {
+            "username": "hjanssen",
+            "display_name": "Hanna Janssen",
+            "affiliation": "Freiburg Galaxy Team, University of Freiburg",
+            "description": "Microbial ecologist maintaining metagenomics pipelines for the European Galaxy server. Most of my work is amplicon and shotgun profiling of gut and soil communities, plus the training material that goes with it.",
+            "research_interests": "Metagenomics, 16S amplicon profiling, microbial ecology, reproducible workflows",
+            "orcid": "0000-0001-5109-3786",
+            "avatar_seed": "hjanssen-soil-2019",
+            "links": [
+                { "label": "GitHub", "url": "https://github.com/example-hjanssen" },
+                { "label": "Lab page", "url": "https://example.org/freiburg-microbial-ecology" }
+            ],
+            "profile_published": true,
+            "histories": [
+                {
+                    "name": "Soil metagenome — Black Forest transect",
+                    "annotation": "Shotgun profiling of twelve soil cores collected along an elevation transect.",
+                    "tags": ["metagenomics", "soil", "shotgun"],
+                    "published": true,
+                    "datasets": [
+                        { "name": "transect_otu_table.tabular", "sample": "otu", "ext": "tabular", "rows": 60 },
+                        { "name": "transect_contigs.fasta", "sample": "contigs", "ext": "fasta", "rows": 8 }
+                    ]
+                },
+                {
+                    "name": "16S amplicon — infant gut cohort",
+                    "annotation": "Reanalysis of the 2024 infant cohort with the updated classifier.",
+                    "tags": ["metagenomics", "16S", "gut"],
+                    "published": true,
+                    "datasets": [{ "name": "cohort_otu_table.tabular", "sample": "otu", "ext": "tabular", "rows": 80 }]
+                },
+                {
+                    "name": "Scratch — classifier parameter sweep",
+                    "annotation": "Private scratch history, not meant for publication.",
+                    "tags": ["scratch"],
+                    "published": false,
+                    "datasets": [{ "name": "sweep_input.tabular", "sample": "otu", "ext": "tabular", "rows": 20 }]
+                }
+            ],
+            "workflows": [
+                {
+                    "name": "16S amplicon — subsample and profile",
+                    "recipe": "subsample_for_smoke_test",
+                    "annotation": "Downsamples a full OTU table so the profiling steps can be smoke tested quickly.",
+                    "tags": ["metagenomics", "16S"],
+                    "published": true
+                },
+                {
+                    "name": "Metagenome contig table cleanup",
+                    "recipe": "select_and_slim",
+                    "annotation": "Keeps annotated contigs and reduces the table to the columns the report needs.",
+                    "tags": ["metagenomics"],
+                    "published": true
+                }
+            ],
+            "pages": [
+                {
+                    "title": "How we profile soil metagenomes",
+                    "slug": "soil-metagenome-profiling",
+                    "annotation": "Walkthrough of the transect analysis, written for the training network.",
+                    "published": true,
+                    "content": "# How we profile soil metagenomes\n\nThis page walks through the pipeline used for the Black Forest transect samples.\n\n## Steps\n\n1. Quality trim the raw reads.\n2. Assemble contigs per sample.\n3. Classify contigs and build the OTU table.\n4. Subsample for the smoke test workflow before the full run.\n\n## Notes\n\nThe classifier database is pinned per project so results stay reproducible across reruns.\n"
+                }
+            ],
+            "visualizations": [
+                {
+                    "title": "Transect community composition",
+                    "annotation": "Stacked composition across the elevation transect.",
+                    "published": true
+                }
+            ]
+        },
+        {
+            "username": "lmoreau",
+            "display_name": "Luc Moreau",
+            "affiliation": "Institut Français de Bioinformatique (IFB)",
+            "description": "Variant calling and clinical genomics support. I spend most of my time making sure the same VCF comes out of the pipeline on every cluster we run it on.",
+            "research_interests": "Variant calling, clinical genomics, benchmarking, GA4GH standards",
+            "orcid": "0000-0003-4201-2344",
+            "avatar_seed": "lmoreau-vcf",
+            "links": [{ "label": "GitHub", "url": "https://github.com/example-lmoreau" }],
+            "profile_published": true,
+            "histories": [
+                {
+                    "name": "GIAB benchmark — HG002 quality sweep",
+                    "annotation": "Quality threshold sweep against the GIAB truth set.",
+                    "tags": ["variant-calling", "benchmark"],
+                    "published": true,
+                    "datasets": [
+                        { "name": "hg002_calls.tabular", "sample": "variants", "ext": "tabular", "rows": 120 },
+                        { "name": "confident_regions.bed", "sample": "regions", "ext": "bed", "rows": 40 }
+                    ]
+                },
+                {
+                    "name": "Exome panel — batch 2026-03",
+                    "annotation": "Routine batch, kept private until the report is signed off.",
+                    "tags": ["variant-calling", "clinical"],
+                    "published": false,
+                    "datasets": [{ "name": "panel_calls.tabular", "sample": "variants", "ext": "tabular", "rows": 90 }]
+                }
+            ],
+            "workflows": [
+                {
+                    "name": "Variant filtering — quality threshold",
+                    "recipe": "quality_filter_and_rank",
+                    "annotation": "Drops low quality calls and ranks what is left, the first stage of every panel run.",
+                    "tags": ["variant-calling", "qc"],
+                    "published": true
+                },
+                {
+                    "name": "Confident region intersection prep",
+                    "recipe": "select_and_slim",
+                    "annotation": "Prepares the confident region table before intersecting with the call set.",
+                    "tags": ["variant-calling"],
+                    "published": false
+                }
+            ],
+            "pages": [
+                {
+                    "title": "Reproducing our HG002 benchmark",
+                    "slug": "hg002-benchmark",
+                    "annotation": "Everything needed to rerun the benchmark on another Galaxy instance.",
+                    "published": true,
+                    "content": "# Reproducing our HG002 benchmark\n\nThe benchmark compares our panel pipeline against the GIAB truth set.\n\n## Inputs\n\n- HG002 call set\n- Confident regions BED\n\n## Procedure\n\nRun the quality threshold workflow, then intersect against the confident regions. Anything outside those regions is excluded before precision and recall are computed.\n"
+                }
+            ],
+            "visualizations": []
+        },
+        {
+            "username": "sdemir",
+            "display_name": "Selin Demir",
+            "affiliation": "de.NBI Cloud, Bielefeld University",
+            "description": "Single cell analyst. I build and maintain the interactive tool suite our users run on the cloud, and I care a lot about how long a first-time user waits before they see a plot.",
+            "research_interests": "Single cell transcriptomics, interactive tools, cloud infrastructure",
+            "orcid": "0000-0002-7628-7015",
+            "avatar_seed": "sdemir-sc",
+            "links": [
+                { "label": "GitHub", "url": "https://github.com/example-sdemir" },
+                { "label": "Mastodon", "url": "https://example.social/@sdemir" },
+                { "label": "Personal site", "url": "https://example.org/sdemir" }
+            ],
+            "profile_published": true,
+            "visible_sections": { "histories": false },
+            "histories": [
+                {
+                    "name": "PBMC 10k — clustering walkthrough",
+                    "annotation": "The history behind the single cell training session. Hidden from the profile page on purpose.",
+                    "tags": ["single-cell", "training"],
+                    "published": true,
+                    "datasets": [{ "name": "pbmc_counts.tabular", "sample": "counts", "ext": "tabular", "rows": 100 }]
+                }
+            ],
+            "workflows": [
+                {
+                    "name": "Single cell count matrix cleanup",
+                    "recipe": "merge_and_label_replicates",
+                    "annotation": "Merges per-replicate count matrices and labels each batch before normalisation.",
+                    "tags": ["single-cell"],
+                    "published": true
+                }
+            ],
+            "pages": [],
+            "visualizations": [
+                {
+                    "title": "PBMC cluster sizes",
+                    "annotation": "Cell counts per cluster for the training dataset.",
+                    "published": true
+                }
+            ]
+        },
+        {
+            "username": "pnovak",
+            "display_name": "Petra Novák",
+            "affiliation": "ELIXIR Czech Republic",
+            "description": "Plant genomics, mostly repeat annotation in large genomes. Long-time Galaxy user, occasional tool wrapper contributor.",
+            "research_interests": "Plant genomics, repeat annotation, genome assembly",
+            "orcid": "0000-0001-8765-432X",
+            "avatar_seed": "pnovak-repeats",
+            "links": [],
+            "profile_published": true,
+            "histories": [
+                {
+                    "name": "Barley repeat landscape",
+                    "annotation": "Repeat family annotation across the barley pseudomolecules.",
+                    "tags": ["plant-genomics", "repeats"],
+                    "published": true,
+                    "datasets": [{ "name": "repeat_features.tabular", "sample": "features", "ext": "tabular", "rows": 70 }]
+                }
+            ],
+            "workflows": [
+                {
+                    "name": "Repeat feature table filter",
+                    "recipe": "select_and_slim",
+                    "annotation": "Filters the annotation table down to the repeat classes of interest.",
+                    "tags": ["plant-genomics"],
+                    "published": true
+                }
+            ],
+            "pages": [],
+            "visualizations": []
+        },
+        {
+            "username": "akowalski",
+            "display_name": "Adam Kowalski",
+            "affiliation": "Galaxy Training Network",
+            "description": "I write and maintain training material. If a tutorial breaks on a fresh instance, it is usually my afternoon.",
+            "research_interests": "Training, proteomics, documentation",
+            "orcid": "0000-0002-9876-5436",
+            "avatar_seed": "akowalski-gtn",
+            "links": [{ "label": "Training Network", "url": "https://training.galaxyproject.org" }],
+            "profile_published": true,
+            "histories": [
+                {
+                    "name": "Proteomics tutorial — peptide table",
+                    "annotation": "Reference history for the introductory proteomics tutorial.",
+                    "tags": ["training", "proteomics"],
+                    "published": true,
+                    "datasets": [{ "name": "peptide_counts.tabular", "sample": "counts", "ext": "tabular", "rows": 45 }]
+                },
+                {
+                    "name": "Tutorial smoke tests 2026",
+                    "annotation": "Runs every tutorial workflow against a tiny input to catch breakage early.",
+                    "tags": ["training", "qc"],
+                    "published": true,
+                    "datasets": [{ "name": "smoke_input.tabular", "sample": "counts", "ext": "tabular", "rows": 15 }]
+                }
+            ],
+            "workflows": [
+                {
+                    "name": "Tutorial input line count check",
+                    "recipe": "summarise_read_counts",
+                    "annotation": "Counts rows in a tutorial input so a truncated download is caught before the session starts.",
+                    "tags": ["training", "qc"],
+                    "published": true
+                },
+                {
+                    "name": "Peptide table cleanup",
+                    "recipe": "quality_filter_and_rank",
+                    "annotation": "The filtering step students run in the second half of the tutorial.",
+                    "tags": ["training", "proteomics"],
+                    "published": true
+                }
+            ],
+            "pages": [
+                {
+                    "title": "Running the proteomics tutorial offline",
+                    "slug": "proteomics-tutorial-offline",
+                    "annotation": "Notes for instructors teaching without reliable internet.",
+                    "published": true,
+                    "content": "# Running the proteomics tutorial offline\n\nAll inputs fit in a single data library, so the tutorial works without external downloads.\n\n## Before the session\n\n- Import the peptide table into a shared library.\n- Run the line count check workflow on every input.\n- Publish the reference history so students can copy it.\n"
+                },
+                {
+                    "title": "Instructor checklist",
+                    "slug": "instructor-checklist",
+                    "annotation": "Short pre-flight list, kept unpublished until it is reviewed.",
+                    "published": false,
+                    "content": "# Instructor checklist\n\n- Accounts created\n- Histories published\n- Workflows imported\n- Projector tested\n"
+                }
+            ],
+            "visualizations": [
+                { "title": "Tutorial completion by session", "annotation": "How far each cohort got.", "published": true }
+            ]
+        },
+        {
+            "username": "mrossi",
+            "display_name": "Marco Rossi",
+            "affiliation": "CRS4, Sardinia",
+            "description": "Long read assembly, mostly bacterial isolates. Still deciding how much of this profile I want to make public.",
+            "research_interests": "Long read sequencing, genome assembly",
+            "orcid": null,
+            "avatar_seed": null,
+            "links": [],
+            "profile_published": false,
+            "histories": [
+                {
+                    "name": "Isolate assembly — ST131 panel",
+                    "annotation": "Nanopore assemblies for the clinical isolate panel.",
+                    "tags": ["assembly", "long-read"],
+                    "published": true,
+                    "datasets": [{ "name": "assembly_contigs.fasta", "sample": "contigs", "ext": "fasta", "rows": 12 }]
+                }
+            ],
+            "workflows": [
+                {
+                    "name": "Assembly contig table filter",
+                    "recipe": "quality_filter_and_rank",
+                    "annotation": "Drops short and low coverage contigs before polishing.",
+                    "tags": ["assembly"],
+                    "published": false
+                }
+            ],
+            "pages": [],
+            "visualizations": []
+        }
+    ]
+}
