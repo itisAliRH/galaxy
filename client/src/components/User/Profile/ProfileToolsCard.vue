@@ -206,7 +206,7 @@ onMounted(() => emit("loaded", props.tools.length > 0));
                     <router-link class="profile-tools-link d-flex align-items-center flex-fill" :to="toolUrl(tool)">
                         <FontAwesomeIcon class="profile-tools-icon" :icon="faWrench" fixed-width />
 
-                        <span class="profile-tools-name">{{ tool.name }}</span>
+                        <span class="profile-tools-name ui-link">{{ tool.name }}</span>
                     </router-link>
 
                     <!-- visitors (and the owner's public preview) can star the
@@ -290,7 +290,6 @@ onMounted(() => emit("loaded", props.tools.length > 0));
 
         .profile-tools-name {
             font-weight: 600;
-            color: $text-color;
             min-width: 0;
             overflow-wrap: anywhere;
         }

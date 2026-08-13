@@ -226,7 +226,9 @@ onMounted(load);
 
                     <div class="profile-list-body d-flex flex-column flex-fill">
                         <router-link class="profile-list-link d-flex flex-column" :to="props.definition.itemUrl(item)">
-                            <span class="profile-list-name font-weight-bold">{{ item.name }}</span>
+                            <!-- ui-link: item names read as links here the same
+                                 way they do in the app's grids -->
+                            <span class="profile-list-name ui-link font-weight-bold">{{ item.name }}</span>
 
                             <span v-if="item.description" class="profile-list-description">{{ item.description }}</span>
 
@@ -356,7 +358,8 @@ onMounted(load);
         }
 
         .profile-list-name {
-            color: $text-color;
+            // `.ui-link` is `display: inline`; the row needs it to wrap as a block
+            display: block;
         }
 
         .profile-list-description {
