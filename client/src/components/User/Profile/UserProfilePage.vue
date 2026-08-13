@@ -717,10 +717,12 @@ watch([isOwner, userId], ([owner, id]) => {
     .user-profile-columns {
         gap: 1.5rem;
 
-        // One column fills the content area; two share it evenly and wrap
-        // onto their own rows before either gets too narrow to read.
+        // One column fills the content area; two share it evenly. The basis is
+        // low enough that both still fit beside the identity rail in a center
+        // panel flanked by the activity bar and the history panel, and they
+        // stack instead of shrinking further below that.
         .user-profile-column {
-            flex: 1 1 320px;
+            flex: 1 1 240px;
             min-width: 0;
             gap: 1.5rem;
         }
