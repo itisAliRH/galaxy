@@ -184,7 +184,7 @@ onMounted(() => emit("loaded", props.tools.length > 0));
         @toggle-visible="emit('toggle-visible', $event)"
         @update:limit="onLimitChange"
         @update:search="search = $event">
-        <div v-if="props.tools.length > 0" class="gx-card profile-tools d-flex flex-column">
+        <div v-if="props.tools.length > 0" class="card p-3 profile-tools">
             <draggable
                 v-model="displayedTools"
                 :disabled="dragDisabled"
@@ -194,7 +194,7 @@ onMounted(() => emit("loaded", props.tools.length > 0));
                 <div
                     v-for="tool in displayedTools"
                     :key="favoriteEntryKey(toolEntry(tool))"
-                    class="gx-row-accent profile-tools-item d-flex align-items-center">
+                    class="profile-tools-item d-flex align-items-center">
                     <span
                         v-if="props.editable"
                         class="profile-tools-grip"
@@ -235,14 +235,16 @@ onMounted(() => emit("loaded", props.tools.length > 0));
 </template>
 
 <style scoped lang="scss">
+@import "@/style/scss/theme/blue.scss";
+
 .profile-tools {
     gap: 0.5rem;
 
     .profile-tools-item {
         gap: 0.5rem;
-        padding: 0.25rem 0.5rem 0.25rem 0.9rem;
-        border: 1px solid rgba(37, 83, 123, 0.12);
-        border-radius: 0.375rem;
+        padding: 0.25rem 0.5rem;
+        border: $border-default;
+        border-radius: $border-radius-base;
         margin-bottom: 0.5rem;
 
         &:last-child {
@@ -250,7 +252,7 @@ onMounted(() => emit("loaded", props.tools.length > 0));
         }
 
         &:hover {
-            box-shadow: 0 1px 4px rgba(44, 49, 67, 0.15);
+            background: $gray-200;
         }
     }
 
@@ -288,7 +290,7 @@ onMounted(() => emit("loaded", props.tools.length > 0));
 
         .profile-tools-name {
             font-weight: 600;
-            color: var(--color-galaxy-dark);
+            color: $text-color;
             min-width: 0;
             overflow-wrap: anywhere;
         }
@@ -304,13 +306,13 @@ onMounted(() => emit("loaded", props.tools.length > 0));
     }
 
     .profile-tools-more {
-        font-size: 0.8rem;
+        font-size: $font-size-base * 0.85;
         opacity: 0.7;
     }
 }
 
 .profile-tools-empty {
-    font-size: 0.9rem;
+    font-size: $font-size-base * 0.9;
     opacity: 0.7;
 }
 </style>

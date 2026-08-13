@@ -85,7 +85,7 @@ describe("UserProfilePage.vue", () => {
         expect(wrapper.text()).toContain("Galaxy core committer and software engineer");
         expect(wrapper.text()).toContain("University of Freiburg");
         expect(wrapper.text()).toContain("0000-0002-1825-0097");
-        expect(wrapper.find(".gx-brand").exists()).toBe(true);
+        expect(wrapper.find(".user-profile-page").exists()).toBe(true);
         expect(wrapper.find("img.user-avatar").exists()).toBe(true);
     });
 

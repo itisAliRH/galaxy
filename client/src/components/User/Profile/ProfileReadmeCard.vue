@@ -72,7 +72,7 @@ function onPicked(selection: SelectionItem) {
 
 <template>
     <div v-if="props.readme || props.editable" class="profile-readme">
-        <div v-if="props.readme" class="gx-card profile-readme-card">
+        <div v-if="props.readme" class="card p-3 profile-readme-card">
             <div class="profile-readme-header d-flex align-items-center">
                 <FontAwesomeIcon class="profile-readme-icon" :icon="faBookOpen" fixed-width />
 
@@ -160,6 +160,8 @@ function onPicked(selection: SelectionItem) {
 </template>
 
 <style scoped lang="scss">
+@import "@/style/scss/theme/blue.scss";
+
 .profile-readme {
     .profile-readme-header {
         gap: 0.5rem;
@@ -169,7 +171,7 @@ function onPicked(selection: SelectionItem) {
         }
 
         .profile-readme-title {
-            font-size: 0.8rem;
+            font-size: $font-size-base * 0.85;
             font-weight: 700;
             letter-spacing: 0.05em;
             text-transform: uppercase;
@@ -188,9 +190,9 @@ function onPicked(selection: SelectionItem) {
     }
 
     .profile-readme-blocked {
-        font-size: 0.85rem;
+        font-size: $font-size-base * 0.9;
         font-style: italic;
-        color: var(--color-galaxy-error, #a94442);
+        color: $brand-danger;
         margin-top: 0.25rem;
     }
 
@@ -201,9 +203,9 @@ function onPicked(selection: SelectionItem) {
     .profile-readme-placeholder {
         gap: 0.5rem;
         padding: 1rem;
-        border: 1px dashed rgba(37, 83, 123, 0.3);
-        border-radius: 0.375rem;
-        font-size: 0.9rem;
+        border: 1px dashed $border-color;
+        border-radius: $border-radius-base;
+        font-size: $font-size-base * 0.9;
         opacity: 0.85;
     }
 }

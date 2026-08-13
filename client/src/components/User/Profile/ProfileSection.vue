@@ -195,6 +195,8 @@ function onLimitChange(value: string) {
 </template>
 
 <style scoped lang="scss">
+@import "@/style/scss/theme/blue.scss";
+
 .profile-section {
     .profile-section-header {
         gap: 0.5rem;
@@ -207,13 +209,13 @@ function onLimitChange(value: string) {
         }
 
         .profile-section-count {
-            font-size: 0.9rem;
+            font-size: $font-size-base * 0.9;
             opacity: 0.7;
         }
     }
 
     .profile-section-icon {
-        color: var(--color-galaxy-primary);
+        color: $brand-primary;
     }
 
     .profile-section-drag-handle {
@@ -253,7 +255,7 @@ function onLimitChange(value: string) {
             cursor: pointer;
 
             .profile-section-limit-value {
-                font-size: 0.8rem;
+                font-size: $font-size-base * 0.85;
                 opacity: 0.7;
             }
 
@@ -278,7 +280,7 @@ function onLimitChange(value: string) {
     }
 
     .profile-section-hidden-note {
-        font-size: 0.85rem;
+        font-size: $font-size-base * 0.9;
         opacity: 0.7;
     }
 

@@ -15,6 +15,7 @@ import {
 
 import ProfileSection from "./ProfileSection.vue";
 import GButton from "@/components/BaseComponents/GButton.vue";
+import StatelessTags from "@/components/TagsMultiselect/StatelessTags.vue";
 import UtcDate from "@/components/UtcDate.vue";
 
 type SectionLayout = components["schemas"]["UserProfileSectionLayout"];
@@ -141,10 +142,6 @@ function emitLayout(changes: SectionLayout) {
     });
 }
 
-function visibleTags(item: ProfileListItem) {
-    return (item.tags ?? []).slice(0, MAX_VISIBLE_TAGS);
-}
-
 function isPinned(item: ProfileListItem) {
     return pinnedSet.value.has(item.id);
 }
@@ -206,7 +203,7 @@ onMounted(load);
         @toggle-visible="emit('toggle-visible', $event)"
         @update:limit="onLimitChange"
         @update:search="search = $event">
-        <div v-if="!loading && items.length > 0" class="gx-card profile-list d-flex flex-column">
+        <div v-if="!loading && items.length > 0" class="card p-3 profile-list">
             <draggable
                 v-model="displayedItems"
                 :disabled="dragDisabled"
@@ -217,7 +214,7 @@ onMounted(load);
                 <div
                     v-for="item in displayedItems"
                     :key="item.id"
-                    class="gx-row-accent profile-list-item d-flex align-items-start"
+                    class="profile-list-item d-flex align-items-start"
                     :class="{ 'profile-list-item-pinned': isPinned(item) }">
                     <span
                         v-if="props.editable"
@@ -227,21 +224,26 @@ onMounted(load);
                         <FontAwesomeIcon :icon="faGripLines" fixed-width />
                     </span>
 
-                    <router-link
-                        class="profile-list-link d-flex flex-column flex-fill"
-                        :to="props.definition.itemUrl(item)">
-                        <span class="profile-list-name font-weight-bold">{{ item.name }}</span>
+                    <div class="profile-list-body d-flex flex-column flex-fill">
+                        <router-link class="profile-list-link d-flex flex-column" :to="props.definition.itemUrl(item)">
+                            <span class="profile-list-name font-weight-bold">{{ item.name }}</span>
 
-                        <span v-if="item.description" class="profile-list-description">{{ item.description }}</span>
+                            <span v-if="item.description" class="profile-list-description">{{ item.description }}</span>
 
-                        <span v-if="item.tags && item.tags.length > 0" class="profile-list-tags d-flex flex-wrap">
-                            <span v-for="tag in visibleTags(item)" :key="tag" class="gx-tag">{{ tag }}</span>
-                        </span>
+                            <span v-if="item.updateTime" class="profile-list-meta">
+                                updated <UtcDate :date="item.updateTime" mode="elapsed" />
+                            </span>
+                        </router-link>
 
-                        <span v-if="item.updateTime" class="profile-list-meta">
-                            updated <UtcDate :date="item.updateTime" mode="elapsed" />
-                        </span>
-                    </router-link>
+                        <!-- outside the link: StatelessTags renders its own
+                             buttons, which must not nest inside an anchor -->
+                        <StatelessTags
+                            v-if="item.tags && item.tags.length > 0"
+                            class="profile-list-tags"
+                            disabled
+                            :max-visible-tags="MAX_VISIBLE_TAGS"
+                            :value="item.tags" />
+                    </div>
 
                     <GButton
                         v-if="props.definition.preview"
@@ -295,14 +297,16 @@ onMounted(load);
 </template>
 
 <style scoped lang="scss">
+@import "@/style/scss/theme/blue.scss";
+
 .profile-list {
     gap: 0.5rem;
 
     .profile-list-item {
         gap: 0.5rem;
-        padding: 0.5rem 0.75rem 0.5rem 0.9rem;
-        border: 1px solid rgba(37, 83, 123, 0.12);
-        border-radius: 0.375rem;
+        padding: 0.5rem 0.75rem;
+        border: $border-default;
+        border-radius: $border-radius-base;
         margin-bottom: 0.5rem;
 
         &:last-child {
@@ -310,7 +314,7 @@ onMounted(load);
         }
 
         &:hover {
-            box-shadow: 0 1px 4px rgba(44, 49, 67, 0.15);
+            background: $gray-200;
         }
     }
 
@@ -332,6 +336,14 @@ onMounted(load);
         }
     }
 
+    .profile-list-body {
+        min-width: 0;
+
+        .profile-list-tags {
+            margin-top: 0.15rem;
+        }
+    }
+
     .profile-list-link {
         min-width: 0;
         overflow-wrap: anywhere;
@@ -344,12 +356,12 @@ onMounted(load);
         }
 
         .profile-list-name {
-            color: var(--color-galaxy-dark);
+            color: $text-color;
         }
 
         .profile-list-description {
-            font-size: 0.85rem;
-            color: var(--color-galaxy-grey);
+            font-size: $font-size-base * 0.9;
+            color: $text-muted;
             // keep rows scannable: long descriptions stop after two lines
             display: -webkit-box;
             -webkit-line-clamp: 2;
@@ -357,14 +369,9 @@ onMounted(load);
             overflow: hidden;
         }
 
-        .profile-list-tags {
-            gap: 0.25rem;
-            margin-top: 0.15rem;
-        }
-
         .profile-list-meta {
-            font-size: 0.8rem;
-            color: var(--color-galaxy-grey);
+            font-size: $font-size-base * 0.85;
+            color: $text-muted;
             opacity: 0.8;
         }
     }
@@ -415,13 +422,13 @@ onMounted(load);
     }
 
     .profile-list-more {
-        font-size: 0.85rem;
+        font-size: $font-size-base * 0.9;
         font-weight: 600;
     }
 }
 
 .profile-list-empty {
-    font-size: 0.9rem;
+    font-size: $font-size-base * 0.9;
     opacity: 0.7;
 }
 </style>

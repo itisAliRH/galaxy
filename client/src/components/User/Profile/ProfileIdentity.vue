@@ -265,17 +265,19 @@ function onLinksUpdate(value: UserProfileLink[]) {
 </template>
 
 <style scoped lang="scss">
+@import "@/style/scss/theme/blue.scss";
+
 .profile-identity {
     gap: 0.5rem;
 
     .profile-identity-avatar-hint {
-        font-size: 0.8rem;
+        font-size: $font-size-base * 0.85;
         opacity: 0.75;
     }
 
     .profile-identity-name {
-        font-size: 1.5rem;
-        color: var(--color-galaxy-dark);
+        font-size: $h3-font-size;
+        color: $text-color;
     }
 
     .profile-identity-handle {
@@ -283,13 +285,13 @@ function onLinksUpdate(value: UserProfileLink[]) {
         // most of the column's 0.5rem gap. No Bootstrap negative-margin
         // utility exists in 4.6, so this stays custom.
         margin-top: -0.35rem;
-        font-size: 1.1rem;
+        font-size: $font-size-base * 1.15;
         opacity: 0.75;
     }
 
     .profile-identity-about-header {
         .profile-identity-about-title {
-            font-size: 0.8rem;
+            font-size: $font-size-base * 0.85;
             letter-spacing: 0.05em;
             opacity: 0.6;
         }
@@ -305,7 +307,7 @@ function onLinksUpdate(value: UserProfileLink[]) {
     }
 
     .profile-identity-hidden-note {
-        font-size: 0.85rem;
+        font-size: $font-size-base * 0.9;
         opacity: 0.7;
     }
 
@@ -320,12 +322,12 @@ function onLinksUpdate(value: UserProfileLink[]) {
     .profile-identity-rule {
         // `border-0` is `!important` and would wipe out the rule line below.
         border: 0;
-        border-top: 1px solid rgba(37, 83, 123, 0.15);
+        border-top: $border-default;
     }
 
     .profile-identity-meta {
         gap: 0.4rem;
-        font-size: 0.9rem;
+        font-size: $font-size-base * 0.95;
 
         .profile-identity-row {
             gap: 0.5rem;
@@ -334,8 +336,8 @@ function onLinksUpdate(value: UserProfileLink[]) {
         .profile-identity-orcid-badge {
             width: 1.25rem;
             height: 1.25rem;
-            border: 1px solid rgba(37, 83, 123, 0.3);
-            font-size: 0.6rem;
+            border: 1px solid $border-color;
+            font-size: $font-size-base * 0.7;
             flex: none;
         }
 
@@ -347,13 +349,13 @@ function onLinksUpdate(value: UserProfileLink[]) {
         }
 
         .profile-identity-orcid-preview {
-            font-size: 0.8rem;
+            font-size: $font-size-base * 0.85;
             margin-left: 1.75rem;
         }
 
         .profile-identity-error {
-            font-size: 0.8rem;
-            color: var(--color-galaxy-error, #a94442);
+            font-size: $font-size-base * 0.85;
+            color: $brand-danger;
             margin-left: 1.75rem;
         }
     }
@@ -363,7 +365,7 @@ function onLinksUpdate(value: UserProfileLink[]) {
     }
 
     .profile-identity-interests {
-        font-size: 0.9rem;
+        font-size: $font-size-base * 0.95;
     }
 }
 </style>

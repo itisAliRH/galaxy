@@ -408,7 +408,7 @@ watch([isOwner, userId], ([owner, id]) => {
 
 <template>
     <!-- bg-white: the reading surface — the page itself is the card -->
-    <div class="gx-brand user-profile-page h-100 overflow-auto p-4 bg-white">
+    <div class="user-profile-page h-100 overflow-auto p-4 bg-white">
         <div v-if="loading" class="user-profile-state mx-auto">
             <Heading h1 size="lg"><FontAwesomeIcon :icon="faSpinner" spin /> Loading profile</Heading>
         </div>
@@ -446,10 +446,10 @@ watch([isOwner, userId], ([owner, id]) => {
                 </div>
             </GAlert>
 
-            <div v-if="editing" v-localize class="gx-callout">
+            <GAlert v-if="editing" v-localize variant="info">
                 This is your page as visitors see it. Click any text to edit it, use the eye to hide a section, and drag
                 the handles to reorder sections and items.
-            </div>
+            </GAlert>
 
             <div
                 class="user-profile-layout d-flex flex-wrap align-items-start"
@@ -607,6 +607,8 @@ watch([isOwner, userId], ([owner, id]) => {
 </template>
 
 <style scoped lang="scss">
+@import "@/style/scss/theme/blue.scss";
+
 .user-profile-state {
     max-width: 720px;
 }
@@ -679,7 +681,7 @@ watch([isOwner, userId], ([owner, id]) => {
     }
 
     .user-profile-settings-link {
-        font-size: 0.9rem;
+        font-size: $font-size-base * 0.95;
         cursor: pointer;
     }
 }
