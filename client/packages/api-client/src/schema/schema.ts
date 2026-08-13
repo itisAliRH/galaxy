@@ -26457,6 +26457,11 @@ export interface components {
         /** UserProfileLayout */
         UserProfileLayout: {
             /**
+             * Columns
+             * @description How many columns the page content area uses; one column applies when unset.
+             */
+            columns?: number | null;
+            /**
              * Section order
              * @description Profile page sections in display order; unlisted sections follow in the default order.
              */
@@ -26485,6 +26490,16 @@ export interface components {
         };
         /** UserProfileSectionLayout */
         UserProfileSectionLayout: {
+            /**
+             * Collapsed
+             * @description Whether the section renders collapsed to its heading; expanded when unset.
+             */
+            collapsed?: boolean | null;
+            /**
+             * Column
+             * @description Which page column the section renders in; the section's own default applies when unset.
+             */
+            column?: number | null;
             /**
              * Item order
              * @description Manual ordering of encoded item ids; unlisted items follow, newest first.

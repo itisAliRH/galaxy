@@ -503,6 +503,7 @@ class FavoriteObjectsSummary(Model):
 USER_PROFILE_MAX_VISIBLE_SECTIONS = 20
 USER_PROFILE_MAX_SECTION_KEY_LENGTH = 64
 USER_PROFILE_MIN_SECTION_ITEMS = 1
+USER_PROFILE_MAX_COLUMNS = 2
 _ORCID_PATTERN = re.compile(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$")
 
 ProfileSectionKey = Annotated[str, StringConstraints(max_length=USER_PROFILE_MAX_SECTION_KEY_LENGTH)]
@@ -562,6 +563,18 @@ class UserProfileSectionLayout(Model):
         description="How many items the section shows; the client default applies when unset.",
         ge=USER_PROFILE_MIN_SECTION_ITEMS,
     )
+    column: int | None = Field(
+        default=None,
+        title="Column",
+        description="Which page column the section renders in; the section's own default applies when unset.",
+        ge=1,
+        le=USER_PROFILE_MAX_COLUMNS,
+    )
+    collapsed: bool | None = Field(
+        default=None,
+        title="Collapsed",
+        description="Whether the section renders collapsed to its heading; expanded when unset.",
+    )
     pinned: list[ProfileItemId] | None = Field(
         default=None,
         title="Pinned items",
@@ -575,6 +588,13 @@ class UserProfileSectionLayout(Model):
 
 
 class UserProfileLayout(Model):
+    columns: int | None = Field(
+        default=None,
+        title="Columns",
+        description="How many columns the page content area uses; one column applies when unset.",
+        ge=1,
+        le=USER_PROFILE_MAX_COLUMNS,
+    )
     section_order: list[ProfileSectionKey] | None = Field(
         default=None,
         title="Section order",
