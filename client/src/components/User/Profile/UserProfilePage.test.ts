@@ -240,13 +240,14 @@ describe("UserProfilePage.vue", () => {
         expect(wrapper.text()).toContain("Back to editing");
     });
 
-    it("fills the main column with a placeholder when only side sections have content", async () => {
+    it("fills the first column with a placeholder when only the second has content", async () => {
         mockEmptySections();
         server.use(
             http.get("/api/profiles/{user_identifier}", ({ response }) =>
                 response(200).json(
                     publicProfile({
                         visible_sections: { histories: false, workflows: false, pages: false },
+                        layout: { columns: 2 },
                         starred_tools: [{ id: "cat1", name: "Concatenate datasets" }],
                     }),
                 ),
@@ -257,6 +258,74 @@ describe("UserProfilePage.vue", () => {
         expect(wrapper.find(".user-profile-layout-solo").exists()).toBe(false);
         expect(wrapper.text()).toContain("Nothing shared here yet.");
         expect(wrapper.text()).toContain("Starred tools");
+    });
+
+    it("renders a single content column by default and two when the layout asks for them", async () => {
+        mockEmptySections();
+        server.use(
+            http.get("/api/profiles/{user_identifier}", ({ response }) =>
+                response(200).json(publicProfile({ starred_tools: [{ id: "cat1", name: "Concatenate datasets" }] })),
+            ),
+        );
+        const wrapper = await mountPage(TEST_USERNAME, "someone-else");
+
+        expect(wrapper.findAll(".user-profile-column").length).toBe(1);
+
+        server.use(
+            http.get("/api/profiles/{user_identifier}", ({ response }) =>
+                response(200).json(
+                    publicProfile({
+                        layout: { columns: 2 },
+                        starred_tools: [{ id: "cat1", name: "Concatenate datasets" }],
+                    }),
+                ),
+            ),
+        );
+        const twoColumn = await mountPage(TEST_USERNAME, "someone-else");
+
+        expect(twoColumn.findAll(".user-profile-column").length).toBe(2);
+    });
+
+    it("renders a section in the column the owner assigned it to", async () => {
+        mockEmptySections();
+        server.use(
+            http.get("/api/profiles/{user_identifier}", ({ response }) =>
+                response(200).json(
+                    publicProfile({
+                        layout: { columns: 2, sections: { tools: { column: 1 } } },
+                        starred_tools: [{ id: "cat1", name: "Concatenate datasets" }],
+                    }),
+                ),
+            ),
+        );
+        const wrapper = await mountPage(TEST_USERNAME, "someone-else");
+
+        const columns = wrapper.findAll(".user-profile-column");
+        expect(columns.length).toBe(2);
+        expect(columns.at(0).text()).toContain("Starred tools");
+        expect(columns.at(1).text()).not.toContain("Starred tools");
+    });
+
+    it("persists the column count the owner picks", async () => {
+        mockEmptySections();
+        let saved: Record<string, unknown> | null = null;
+        server.use(
+            http.get("/api/users/{user_id}/profile", ({ response }) =>
+                response(200).json(publicProfile({ published: true }) as never),
+            ),
+            http.put("/api/users/{user_id}/profile", async ({ request, response }) => {
+                saved = (await request.json()) as Record<string, unknown>;
+                return response(200).json(publicProfile({ published: true }) as never);
+            }),
+        );
+        const wrapper = await mountPage(TEST_USERNAME, TEST_USERNAME);
+
+        await wrapper.find("#profile-edit").trigger("click");
+        await wrapper.find("#profile-columns-2").trigger("click");
+        await flushPromises();
+
+        expect(saved).not.toBeNull();
+        expect((saved as unknown as { layout: { columns: number } }).layout.columns).toBe(2);
     });
 
     it("shows starred tools from the profile payload", async () => {

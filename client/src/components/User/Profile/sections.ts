@@ -29,7 +29,21 @@ export const TOOLS_SECTION_KEY = "tools";
 /** Icon for the starred-tools section; the other sections carry their own. */
 export const TOOLS_SECTION_ICON = faWrench;
 
-export type ProfileColumn = "main" | "side";
+/**
+ * Content columns are numbered, not named: the owner chooses how many columns
+ * the page has and which one each section sits in, so fixed "main"/"side"
+ * roles no longer hold. Column 1 is the only column on a one-column page.
+ */
+export type ProfileColumn = 1 | 2;
+
+/** Bounds for the owner's column count; mirrors USER_PROFILE_MAX_COLUMNS. */
+export const MAX_PROFILE_COLUMNS: ProfileColumn = 2;
+
+/** A page with no stored column count reads as a single content column. */
+export const DEFAULT_PROFILE_COLUMNS: ProfileColumn = 1;
+
+/** Column the starred-tools section falls back to on a two-column page. */
+export const TOOLS_SECTION_DEFAULT_COLUMN: ProfileColumn = 2;
 
 export interface ProfileListItem {
     id: string;
@@ -63,8 +77,8 @@ export interface ProfileSectionDefinition {
     label: string;
     /** Icon shown next to the section heading. */
     icon: IconDefinition;
-    /** Which page column the section renders in. */
-    column: ProfileColumn;
+    /** Column the section renders in until the owner moves it. */
+    defaultColumn: ProfileColumn;
     /** Hint shown to the owner when the section has no published items yet. */
     emptyHint: string;
     /** Route to the published item. */
@@ -184,7 +198,7 @@ export const PROFILE_SECTIONS: ProfileSectionDefinition[] = [
         key: "histories",
         label: "Published histories",
         icon: faHdd,
-        column: "main",
+        defaultColumn: 1,
         emptyHint: "No published histories yet. Published histories show up here automatically.",
         itemUrl: (item) => `/published/history?id=${item.id}`,
         listUrl: (username) => `/histories/list_published?f-username=${username}`,
@@ -198,7 +212,7 @@ export const PROFILE_SECTIONS: ProfileSectionDefinition[] = [
         key: "workflows",
         label: "Published workflows",
         icon: faSitemap,
-        column: "main",
+        defaultColumn: 1,
         emptyHint: "No published workflows yet. Published workflows show up here automatically.",
         itemUrl: (item) => `/published/workflow?id=${item.id}`,
         listUrl: (username) => `/workflows/list_published?owner=${username}`,
@@ -212,7 +226,7 @@ export const PROFILE_SECTIONS: ProfileSectionDefinition[] = [
         key: "pages",
         label: "Published pages",
         icon: faFile,
-        column: "main",
+        defaultColumn: 1,
         emptyHint: "No published pages yet. Published pages show up here automatically.",
         itemUrl: (item) => `/published/page?id=${item.id}`,
         listUrl: (username) => `/pages/list_published?f-username=${username}`,
@@ -229,7 +243,7 @@ export const PROFILE_SECTIONS: ProfileSectionDefinition[] = [
         key: "visualizations",
         label: "Published visualizations",
         icon: faChartBar,
-        column: "side",
+        defaultColumn: 2,
         emptyHint: "No published visualizations yet. Published visualizations show up here automatically.",
         itemUrl: (item) => `/published/visualization?id=${item.id}`,
         listUrl: (username) => `/visualizations/list_published?f-username=${username}`,
@@ -239,7 +253,7 @@ export const PROFILE_SECTIONS: ProfileSectionDefinition[] = [
 
 /** Section keys in default display order; the tools section has no fetcher but participates in ordering and visibility. */
 export const DEFAULT_SECTION_ORDER = [
-    ...PROFILE_SECTIONS.filter((section) => section.column === "main").map((section) => section.key),
+    ...PROFILE_SECTIONS.filter((section) => section.defaultColumn === 1).map((section) => section.key),
     TOOLS_SECTION_KEY,
-    ...PROFILE_SECTIONS.filter((section) => section.column === "side").map((section) => section.key),
+    ...PROFILE_SECTIONS.filter((section) => section.defaultColumn === 2).map((section) => section.key),
 ];
