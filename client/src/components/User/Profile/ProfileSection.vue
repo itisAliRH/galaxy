@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import { faEye, faEyeSlash, faGripVertical, faSearch } from "@fortawesome/free-solid-svg-icons";
+import {
+    faChevronDown,
+    faChevronRight,
+    faEye,
+    faEyeSlash,
+    faGripVertical,
+    faSearch,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { BFormInput } from "bootstrap-vue";
 import { computed, ref, watch } from "vue";
@@ -10,6 +17,7 @@ import { useUid } from "@/composables/utils/uid";
 import { MIN_SECTION_ITEMS } from "./sections";
 
 import GButton from "@/components/BaseComponents/GButton.vue";
+import GCollapse from "@/components/BaseComponents/GCollapse.vue";
 import Heading from "@/components/Common/Heading.vue";
 
 interface Props {
@@ -63,6 +71,13 @@ interface Props {
      * @default true
      */
     visible?: boolean;
+    /**
+     * Whether the section starts collapsed to its heading. The owner's value
+     * is persisted and becomes what visitors see first; either of them can
+     * then fold the section open or shut for the current visit.
+     * @default false
+     */
+    collapsed?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -75,12 +90,14 @@ const props = withDefaults(defineProps<Props>(), {
     searchable: false,
     showLimit: false,
     visible: true,
+    collapsed: false,
 });
 
 const emit = defineEmits<{
     (e: "toggle-visible", value: boolean): void;
     (e: "update:limit", value: number): void;
     (e: "update:search", value: string): void;
+    (e: "update:collapsed", value: boolean): void;
 }>();
 
 const limitId = useUid("profile-section-limit-");
@@ -95,6 +112,28 @@ watch(
         liveLimit.value = value;
     },
 );
+
+/**
+ * Local fold state. It starts from the owner's stored default and follows it
+ * when the section is re-rendered with a new one, so a visitor can fold the
+ * section without writing anything back.
+ */
+const open = ref(!props.collapsed);
+
+watch(
+    () => props.collapsed,
+    (collapsed) => {
+        open.value = !collapsed;
+    },
+);
+
+const collapseIcon = computed(() => (open.value ? faChevronDown : faChevronRight));
+const collapseLabel = computed(() => (open.value ? "Collapse this section" : "Expand this section"));
+
+function toggleCollapsed() {
+    open.value = !open.value;
+    emit("update:collapsed", !open.value);
+}
 
 const visibilityIcon = computed(() => (props.visible ? faEye : faEyeSlash));
 const visibilityLabel = computed(() =>
@@ -127,7 +166,20 @@ function onLimitChange(value: string) {
                 <FontAwesomeIcon :icon="faGripVertical" />
             </span>
 
-            <!-- the icon lives inside the <h2> so the brand rule and its
+            <GButton
+                class="profile-section-collapse"
+                color="grey"
+                size="medium"
+                icon-only
+                transparent
+                :title="collapseLabel"
+                :aria-label="collapseLabel"
+                :aria-expanded="open ? 'true' : 'false'"
+                @click="toggleCollapsed">
+                <FontAwesomeIcon :icon="collapseIcon" fixed-width />
+            </GButton>
+
+            <!-- the icon lives inside the <h2> so the heading rule and its
                  padding run under the icon as well as the title -->
             <Heading h2 size="md" class="profile-section-heading mb-0">
                 <FontAwesomeIcon v-if="props.icon" class="profile-section-icon mr-1" :icon="props.icon" fixed-width />
@@ -190,7 +242,11 @@ function onLimitChange(value: string) {
             Hidden — only you can see this section.
         </div>
 
-        <slot />
+        <!-- the slot stays mounted while collapsed: cards fetch their items and
+             report whether they have content, which the page's empty states need -->
+        <GCollapse v-model="open">
+            <slot />
+        </GCollapse>
     </section>
 </template>
 
@@ -216,6 +272,15 @@ function onLimitChange(value: string) {
 
     .profile-section-icon {
         color: $brand-primary;
+    }
+
+    .profile-section-collapse {
+        opacity: 0.6;
+
+        &:hover,
+        &:focus-visible {
+            opacity: 1;
+        }
     }
 
     .profile-section-drag-handle {

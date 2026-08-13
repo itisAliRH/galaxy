@@ -159,6 +159,13 @@ function onLimitChange(value: number) {
     emit("update:layout", { limit: value });
 }
 
+/** Only the owner's fold state is the section's stored default; a visitor's stays local. */
+function onCollapsedChange(value: boolean) {
+    if (props.editable) {
+        emit("update:layout", { limit: props.layout?.limit, collapsed: value });
+    }
+}
+
 function toolUrl(tool: ProfileStarredTool) {
     return `/?tool_id=${encodeURIComponent(tool.id)}&version=latest`;
 }
@@ -171,6 +178,7 @@ onMounted(() => emit("loaded", props.tools.length > 0));
 <template>
     <ProfileSection
         v-if="showCard"
+        :collapsed="props.layout?.collapsed ?? false"
         :count="props.tools.length"
         :editable="props.editable"
         :icon="TOOLS_SECTION_ICON"
@@ -182,6 +190,7 @@ onMounted(() => emit("loaded", props.tools.length > 0));
         title="Starred tools"
         :visible="props.visible"
         @toggle-visible="emit('toggle-visible', $event)"
+        @update:collapsed="onCollapsedChange"
         @update:limit="onLimitChange"
         @update:search="search = $event">
         <div v-if="props.tools.length > 0" class="card p-3 profile-tools">

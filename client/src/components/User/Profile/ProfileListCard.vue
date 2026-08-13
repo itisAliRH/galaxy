@@ -155,6 +155,13 @@ function onLimitChange(value: number) {
     emitLayout({ limit: value });
 }
 
+/** Only the owner's fold state is the section's stored default; a visitor's stays local. */
+function onCollapsedChange(value: boolean) {
+    if (props.editable) {
+        emitLayout({ collapsed: value });
+    }
+}
+
 /** Pinned items only reorder within the pinned block; unpinned items stay below it. */
 function onMove(event: {
     draggedContext: { element: ProfileListItem };
@@ -190,6 +197,7 @@ onMounted(load);
 <template>
     <ProfileSection
         v-if="showCard"
+        :collapsed="props.layout?.collapsed ?? false"
         :count="total"
         :editable="props.editable"
         :icon="props.definition.icon"
@@ -201,6 +209,7 @@ onMounted(load);
         :title="props.definition.label"
         :visible="props.visible"
         @toggle-visible="emit('toggle-visible', $event)"
+        @update:collapsed="onCollapsedChange"
         @update:limit="onLimitChange"
         @update:search="search = $event">
         <div v-if="!loading && items.length > 0" class="card p-3 profile-list">

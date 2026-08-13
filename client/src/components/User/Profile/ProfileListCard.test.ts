@@ -119,6 +119,31 @@ describe("ProfileListCard.vue", () => {
         expect(wrapper.text()).toContain("View all 12");
     });
 
+    it("starts collapsed when the layout says so", async () => {
+        mockHistories([history("h1", "History 1")]);
+        const wrapper = await mountCard({ layout: { collapsed: true } });
+
+        expect(wrapper.find(".g-collapse-open").exists()).toBe(false);
+        expect(wrapper.text()).toContain("Published histories");
+    });
+
+    it("stores the fold state for the owner but not for a visitor", async () => {
+        mockHistories([history("h1", "History 1")]);
+        const owner = await mountCard({ editable: true });
+
+        await owner.find(".profile-section-collapse").trigger("click");
+
+        const emitted = owner.emitted("update:layout");
+        expect(emitted).toHaveLength(1);
+        expect(emitted![0]![0].collapsed).toBe(true);
+
+        const visitor = await mountCard();
+        await visitor.find(".profile-section-collapse").trigger("click");
+
+        expect(visitor.emitted("update:layout")).toBeUndefined();
+        expect(visitor.find(".g-collapse-open").exists()).toBe(false);
+    });
+
     it("emits a layout update when the owner pins an item", async () => {
         mockHistories([history("h1", "History 1"), history("h2", "History 2")]);
         const wrapper = await mountCard({ editable: true });
