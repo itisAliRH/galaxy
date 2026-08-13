@@ -292,6 +292,24 @@ class TestUserProfileManager(BaseTestCase):
         assert detail.layout.sections is not None
         assert detail.layout.sections["histories"].item_order == ["abc123", "def456"]
 
+    def test_column_layout_roundtrip(self):
+        user = self._user(email="columns-user@example.com", username="columns-user")
+        layout = {
+            "columns": 2,
+            "sections": {"histories": {"column": 2, "collapsed": True}},
+        }
+        self.profile_manager.upsert(
+            user, UserProfileUpdatePayload.model_validate({"published": True, "layout": layout})
+        )
+        profile = self.profile_manager.get_public_by_username("columns-user")
+        assert profile is not None
+        public = self.profile_manager.to_public(profile)
+        assert public.layout is not None
+        assert public.layout.columns == 2
+        assert public.layout.sections is not None
+        assert public.layout.sections["histories"].column == 2
+        assert public.layout.sections["histories"].collapsed is True
+
 
 class TestUserProfilePayloadValidation:
     def test_explicit_null_published_rejected(self):
@@ -306,6 +324,12 @@ class TestUserProfilePayloadValidation:
         too_many = {f"section-{i}": True for i in range(USER_PROFILE_MAX_VISIBLE_SECTIONS + 1)}
         with pytest.raises(ValidationError):
             UserProfileUpdatePayload.model_validate({"visible_sections": too_many})
+
+    def test_column_bounds(self):
+        with pytest.raises(ValidationError):
+            UserProfileUpdatePayload.model_validate({"layout": {"columns": 3}})
+        with pytest.raises(ValidationError):
+            UserProfileUpdatePayload.model_validate({"layout": {"sections": {"histories": {"column": 0}}}})
         with pytest.raises(ValidationError):
             UserProfileUpdatePayload.model_validate({"visible_sections": {"k" * 65: True}})
         ok = UserProfileUpdatePayload.model_validate({"visible_sections": {"histories": False}})
