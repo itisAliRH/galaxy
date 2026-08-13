@@ -182,7 +182,11 @@ function setSectionsForColumn(column: ProfileColumn, reordered: string[]) {
     }
     const others = columns.value.filter((other) => other !== column).flatMap((other) => orderedKeysForColumn(other));
     const section_order = column === 1 ? [...reordered, ...others] : [...others, ...reordered];
-    saveLayout({ section_order, sections });
+    // The source list commits before the target list has taken the section, so
+    // a key in flight belongs to neither: keep it rather than dropping it from
+    // the order and letting it snap back to its default position.
+    const inFlight = sectionOrder.value.filter((key) => !section_order.includes(key));
+    saveLayout({ section_order: [...section_order, ...inFlight], sections });
 }
 
 /** Every section key on the page, in column order. */
