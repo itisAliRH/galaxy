@@ -25,6 +25,7 @@ import {
     TOOLS_SECTION_KEY,
 } from "./sections";
 
+import ProfileEmptyState from "./ProfileEmptyState.vue";
 import ProfileIdentity from "./ProfileIdentity.vue";
 import ProfileItemPreviewModal from "./ProfileItemPreviewModal.vue";
 import ProfileListCard from "./ProfileListCard.vue";
@@ -218,6 +219,12 @@ const pageEmpty = computed(() => !readmeVisible.value && columnEmpty(visibleSect
 
 /** Visitors get the identity centered once the page turns out to be empty. */
 const soloIdentity = computed(() => asVisitor.value && pageEmpty.value);
+
+/** The owner's empty page gets the routes that fill it, not the visitor's quiet line. */
+const ownerPageEmpty = computed(() => editing.value && pageEmpty.value);
+
+/** Name the empty-page line addresses; the username stands in until a display name is set. */
+const displayLabel = computed(() => profile.value?.display_name || profile.value?.username || props.identifier);
 
 /** Collapse the second column for visitors once all of its sections reported empty, freeing the space. */
 const secondColumnEmpty = computed(() => asVisitor.value && columnEmpty(orderedKeysForColumn(MAX_PROFILE_COLUMNS)));
@@ -570,6 +577,10 @@ watch([isOwner, userId], ([owner, id]) => {
                             </div>
                         </template>
                     </ProfileIdentity>
+
+                    <!-- the visitor's version of the empty page: one quiet line
+                         under the centered identity, and nothing to act on -->
+                    <ProfileEmptyState v-if="soloIdentity" :name="displayLabel" />
                 </aside>
 
                 <!-- v-show, not v-if: the cards must mount to fetch and report content,
@@ -582,6 +593,8 @@ watch([isOwner, userId], ([owner, id]) => {
                         :editable="editing"
                         :readme="profile.readme_page"
                         @update:readme="onReadmeUpdate" />
+
+                    <ProfileEmptyState v-if="ownerPageEmpty" owner />
 
                     <div class="user-profile-columns d-flex flex-wrap align-items-start">
                         <div

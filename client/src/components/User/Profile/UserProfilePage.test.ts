@@ -120,6 +120,24 @@ describe("UserProfilePage.vue", () => {
 
         expect(wrapper.find(".user-profile-layout-solo").exists()).toBe(true);
         expect(wrapper.find(".user-profile-content").isVisible()).toBe(false);
+        expect(wrapper.text()).toContain("Alice Doe hasn't shared anything yet.");
+        expect(wrapper.find("[data-description='profile empty state']").exists()).toBe(false);
+    });
+
+    it("offers the owner a way out of an empty page", async () => {
+        mockEmptySections();
+        server.use(
+            http.get("/api/users/{user_id}/profile", ({ response }) =>
+                response(200).json(publicProfile({ published: true }) as never),
+            ),
+        );
+        const wrapper = await mountPage(TEST_USERNAME, TEST_USERNAME);
+
+        const emptyState = wrapper.find("[data-description='profile empty state']");
+        expect(emptyState.exists()).toBe(true);
+        expect(emptyState.text()).toContain("Your page is empty");
+        expect(emptyState.text()).toContain("Publish a workflow");
+        expect(wrapper.text()).not.toContain("hasn't shared anything yet.");
     });
 
     it("lists section content for visitors", async () => {
