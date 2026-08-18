@@ -9,10 +9,13 @@ import { useChatStore } from "@/stores/chatStore";
 
 import GalaxyAI from "./GalaxyAI.vue";
 
-const { mockGet, mockPost, mockPut, ChatMessageCellStub, ChatInputStub } = vi.hoisted(() => ({
+const { mockGet, mockPost, mockPut, routeMock, routerMock, ChatMessageCellStub, ChatInputStub } = vi.hoisted(() => ({
     mockGet: vi.fn(),
     mockPost: vi.fn(),
     mockPut: vi.fn(),
+    // mutable so a test can put the component in route mode (see "route sync" below)
+    routeMock: { path: "/", params: {}, query: {} },
+    routerMock: { push: vi.fn(), replace: vi.fn() },
     // render functions because the test environment uses the runtime-only Vue build
     ChatMessageCellStub: {
         name: "ChatMessageCellStub",
@@ -39,8 +42,8 @@ vi.mock("@/api/client", () => ({
 }));
 
 vi.mock("vue-router/composables", () => ({
-    useRoute: () => ({ path: "/", params: {}, query: {} }),
-    useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+    useRoute: () => routeMock,
+    useRouter: () => routerMock,
 }));
 
 vi.mock("@/app", () => ({
@@ -124,6 +127,7 @@ function deferredResponse() {
 describe("GalaxyAI", () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        routeMock.path = "/";
         mockGet.mockResolvedValue({ data: [], error: undefined });
     });
 
@@ -204,5 +208,61 @@ describe("GalaxyAI", () => {
         expect(texts[2]).toBe("Second answer");
         expect(wrapper.find(".loading-entry").exists()).toBe(false);
         expect(chatStore.activeChatId).toBe("exchange-2");
+    });
+
+    describe("route sync", () => {
+        // center (route) mode: the component keeps the /galaxyai/<exchange> path in sync
+        beforeEach(() => {
+            routeMock.path = "/galaxyai";
+        });
+
+        async function mountFreshChat() {
+            const mounted = mountChat();
+            await flushPromises();
+            // the fresh conversation the component starts with already synced the route
+            routerMock.replace.mockClear();
+            return mounted;
+        }
+
+        it("routes to the saved exchange once its history load finishes", async () => {
+            mockPost.mockResolvedValue({
+                data: { response: "Here you go", exchange_id: "exchange-123" },
+                error: undefined,
+            });
+            const { wrapper } = await mountFreshChat();
+
+            await sendMessage(wrapper, "find me a mapper");
+
+            expect(routerMock.replace).toHaveBeenCalledWith("/galaxyai/exchange-123");
+        });
+
+        it("does not route back to the previous exchange when a new chat is started", async () => {
+            mockPost.mockResolvedValue({
+                data: { response: "Here you go", exchange_id: "exchange-123" },
+                error: undefined,
+            });
+            const { wrapper, chatStore } = await mountFreshChat();
+
+            // the history refresh triggered by the new exchange id — left in flight
+            const historyLoad = deferredResponse();
+            mockGet.mockReturnValueOnce(historyLoad.promise);
+
+            await sendMessage(wrapper, "find me a mapper");
+            // the route can only be updated once that refresh settles
+            expect(routerMock.replace).not.toHaveBeenCalled();
+
+            chatStore.requestNewChat();
+            await flushPromises();
+            expect(routerMock.replace).toHaveBeenCalledWith("/galaxyai/new");
+            expect(messageTexts(wrapper)).toHaveLength(1);
+
+            historyLoad.resolve({ data: [], error: undefined });
+            await flushPromises();
+
+            expect(routerMock.replace).not.toHaveBeenCalledWith("/galaxyai/exchange-123");
+            const texts = messageTexts(wrapper);
+            expect(texts).toHaveLength(1);
+            expect(texts[0]).toContain("New conversation started");
+        });
     });
 });
