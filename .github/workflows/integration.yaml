@@ -111,7 +111,7 @@ jobs:
         # https://github.com/medyagh/setup-minikube/issues/835
         run: sudo mkdir -p /etc/cni/net.d
       - name: Setup Minikube
-        uses: medyagh/setup-minikube@latest
+        uses: medyagh/setup-minikube@v0.0.21
         with:
           driver: none
           kubernetes-version: '1.28.0'
