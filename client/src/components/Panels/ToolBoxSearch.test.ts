@@ -714,7 +714,7 @@ describe("ToolBox — Request Tool Installation button", () => {
         const wrapper = await mountDefaultPanelToolBox();
         await searchFor(wrapper, "xyznonexistenttool123");
 
-        expect(wrapper.find(".alert-warning").exists()).toBe(true);
+        expect(wrapper.find(".g-badge.g-warning").exists()).toBe(true);
         expect(wrapper.find(REQUEST_BUTTON).exists()).toBe(true);
     });
 
@@ -727,7 +727,7 @@ describe("ToolBox — Request Tool Installation button", () => {
         const wrapper = await mountDefaultPanelToolBox();
         await searchFor(wrapper, "xyznonexistenttool123");
 
-        expect(wrapper.find(".alert-warning").exists()).toBe(true);
+        expect(wrapper.find(".g-badge.g-warning").exists()).toBe(true);
         expect(wrapper.find(REQUEST_BUTTON).exists()).toBe(false);
     });
 
@@ -740,7 +740,7 @@ describe("ToolBox — Request Tool Installation button", () => {
         const wrapper = await mountDefaultPanelToolBox();
         await searchFor(wrapper, "xyznonexistenttool123");
 
-        expect(wrapper.find(".alert-warning").exists()).toBe(true);
+        expect(wrapper.find(".g-badge.g-warning").exists()).toBe(true);
         expect(wrapper.find(REQUEST_BUTTON).exists()).toBe(false);
     });
 
@@ -748,7 +748,7 @@ describe("ToolBox — Request Tool Installation button", () => {
         const wrapper = await mountDefaultPanelToolBox({ currentUser: ANONYMOUS_USER });
         await searchFor(wrapper, "xyznonexistenttool123");
 
-        expect(wrapper.find(".alert-warning").exists()).toBe(true);
+        expect(wrapper.find(".g-badge.g-warning").exists()).toBe(true);
         expect(wrapper.find(REQUEST_BUTTON).exists()).toBe(false);
     });
 
@@ -756,7 +756,7 @@ describe("ToolBox — Request Tool Installation button", () => {
         const wrapper = await mountDefaultPanelToolBox({ workflow: true });
         await searchFor(wrapper, "xyznonexistenttool123");
 
-        expect(wrapper.find(".alert-warning").exists()).toBe(true);
+        expect(wrapper.find(".g-badge.g-warning").exists()).toBe(true);
         expect(wrapper.find(REQUEST_BUTTON).exists()).toBe(false);
     });
 
