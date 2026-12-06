@@ -121,7 +121,8 @@ async function mountDatasetView(tab = "preview", options = {}) {
                 template: "<div><slot></slot></div>",
                 props: ["h1", "separator"],
             },
-            BLink: {
+            GLink: {
+                name: "GLink",
                 template: "<a><slot></slot></a>",
                 props: ["to"],
             },
@@ -178,7 +179,7 @@ async function mountLoadingDatasetView({ pendingFetch = true } = {}) {
         router,
         stubs: {
             Heading: true,
-            BLink: true,
+            GLink: true,
             GTabs: true,
             GTab: true,
         },
@@ -544,6 +545,16 @@ describe("DatasetView", () => {
             expect(visualizeUrl).toBe(`/datasets/${DATASET_ID}/visualize`);
             expect(editUrl).toBe(`/datasets/${DATASET_ID}/edit`);
             expect(errorUrl).toBe(`/datasets/${DATASET_ID}/error`);
+        });
+    });
+
+    describe("Database build", () => {
+        it("links the build to the dataset's edit page", async () => {
+            const wrapper = await mountDatasetView("preview");
+            const link = wrapper.findComponent({ name: "GLink" });
+            expect(link.exists()).toBe(true);
+            expect(link.text()).toBe("hg38");
+            expect(link.props("to")).toBe(`/datasets/${DATASET_ID}/edit`);
         });
     });
 
