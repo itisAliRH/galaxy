@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { BPagination } from "bootstrap-vue";
 import { computed, ref, watch } from "vue";
 
 import type { JobBaseModel, JobState } from "@/api/jobs";
 import { statePlaceholders } from "@/composables/useInvocationGraph";
 
 import GButton from "../BaseComponents/GButton.vue";
+import GPagination from "../BaseComponents/GPagination.vue";
 import JobDetailsDisplayed from "../JobInformation/JobDetails.vue";
 import InvocationStepStateDisplay from "./InvocationStepStateDisplay.vue";
 import JobStepJobs from "./JobStepJobs.vue";
@@ -90,11 +90,12 @@ watch(
             </nav>
 
             <div>
-                <BPagination
+                <GPagination
                     v-if="currentState && jobsByState[currentState].length > PER_PAGE"
                     v-model="currentPage"
-                    class="justify-content-md-center m-0"
-                    size="sm"
+                    align="center"
+                    class="m-0"
+                    size="small"
                     :per-page="PER_PAGE"
                     :total-rows="jobsByState[currentState].length" />
             </div>
