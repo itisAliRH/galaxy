@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BCardGroup, BLink } from "bootstrap-vue";
+import { BCardGroup } from "bootstrap-vue";
 import { storeToRefs } from "pinia";
 import { computed, nextTick, ref, watch } from "vue";
 
@@ -47,6 +47,7 @@ import SourceFromRemoteFiles from "./wizard/SourceFromRemoteFiles.vue";
 import SourceFromWorkbook from "./wizard/SourceFromWorkbook.vue";
 import UploadSampleSheet from "./wizard/UploadSampleSheet.vue";
 import GAlert from "@/components/BaseComponents/GAlert.vue";
+import GLink from "@/components/BaseComponents/GLink.vue";
 import GenericWizard from "@/components/Common/Wizard/GenericWizard.vue";
 import LoadingSpan from "@/components/LoadingSpan.vue";
 
@@ -493,10 +494,10 @@ async function download() {
                 @drop.prevent="handleDrop"
                 @dragover.prevent="isDragging = true"
                 @dragleave.prevent="isDragging = false">
-                <BLink href="#" @click.prevent="browseFiles">
+                <GLink @click="browseFiles">
                     <FontAwesomeIcon size="xl" :icon="faUpload" />
                     Already have a completed workbook? Upload it here.
-                </BLink>
+                </GLink>
                 <HiddenWorkbookUploadInput
                     ref="uploadRef"
                     data-description="sample sheet workbook file input"
