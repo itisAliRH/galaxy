@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BBadge } from "bootstrap-vue";
 import { storeToRefs } from "pinia";
 import { computed, ref, watch } from "vue";
 
@@ -17,6 +16,7 @@ import FavoritesButton from "./Buttons/FavoritesButton.vue";
 import PanelViewMenu from "./Menus/PanelViewMenu.vue";
 import ToolBox from "./ToolBox.vue";
 import GAlert from "@/components/BaseComponents/GAlert.vue";
+import GBadge from "@/components/BaseComponents/GBadge.vue";
 
 const toolStore = useToolStore();
 
@@ -130,9 +130,9 @@ initializePanel();
             </GAlert>
         </div>
         <div v-else>
-            <BBadge class="alert-info w-100">
+            <GBadge class="w-100" variant="info">
                 <LoadingSpan message="Loading Toolbox" />
-            </BBadge>
+            </GBadge>
         </div>
     </ActivityPanel>
     <GAlert v-else-if="currentToolSections" class="m-2" variant="info" show>
