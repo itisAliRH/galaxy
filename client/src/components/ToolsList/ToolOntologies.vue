@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { faExternalLinkAlt, faFilter, faSortAlphaDown, faSortAlphaUp } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
-import { BBadge } from "bootstrap-vue";
 import { computed, ref, watch } from "vue";
 
 import { type ToolSection, useToolStore } from "@/stores/toolStore";
@@ -13,6 +12,7 @@ import GFormInput from "../BaseComponents/Form/GFormInput.vue";
 import GLink from "../BaseComponents/GLink.vue";
 import ToolOntologyCard from "./ToolOntologyCard.vue";
 import GAlert from "@/components/BaseComponents/GAlert.vue";
+import GBadge from "@/components/BaseComponents/GBadge.vue";
 import GButton from "@/components/BaseComponents/GButton.vue";
 import GDropdown from "@/components/BaseComponents/GDropdown.vue";
 import GDropdownItem from "@/components/BaseComponents/GDropdownItem.vue";
@@ -155,11 +155,11 @@ watch([ontologiesFilter, sortOrder, showing], async () => {
                 <option v-for="data in ontologyDatalist" :key="data.value" :label="data.text" :value="data.text" />
             </datalist>
 
-            <BBadge v-if="ontologiesFilter.trim() && !validFilter" class="alert-info w-100">
+            <GBadge v-if="ontologiesFilter.trim() && !validFilter" class="w-100" variant="info">
                 Search term is too short
-            </BBadge>
+            </GBadge>
 
-            <BBadge v-else-if="filtered.closestTerm" class="alert-danger w-100">
+            <GBadge v-else-if="filtered.closestTerm" class="w-100" variant="outline-danger">
                 Did you mean:
                 <i>
                     <GLink thin @click="ontologiesFilter = filtered.closestTerm">
@@ -167,7 +167,7 @@ watch([ontologiesFilter, sortOrder, showing], async () => {
                     </GLink>
                 </i>
                 ?
-            </BBadge>
+            </GBadge>
 
             <div class="d-flex justify-content-between align-items-center tool-ontologies-header">
                 <div class="d-flex flex-gapx-1 align-items-center">
@@ -179,12 +179,12 @@ watch([ontologiesFilter, sortOrder, showing], async () => {
                 </div>
 
                 <div class="d-flex flex-gapx-1 align-items-center">
-                    <BBadge class="edam-ontology-badge topic text-left" pill>
+                    <GBadge class="text-left" pill variant="outline-success">
                         <HelpText uri="galaxy.tools.ontologies.topic" text="What is an EDAM Topic?" />
-                    </BBadge>
-                    <BBadge class="edam-ontology-badge operation text-left" pill>
+                    </GBadge>
+                    <GBadge class="text-left" pill variant="outline-info">
                         <HelpText uri="galaxy.tools.ontologies.operation" text="What is an EDAM Operation?" />
-                    </BBadge>
+                    </GBadge>
 
                     <GDropdown block :disabled="loading" variant="link" toggle-class="text-decoration-none" size="sm">
                         <template v-slot:button-content>
@@ -236,10 +236,6 @@ watch([ontologiesFilter, sortOrder, showing], async () => {
 .tool-ontologies-header {
     :deep(.popper-element) {
         max-width: 70vw;
-    }
-
-    .edam-ontology-badge {
-        white-space: normal !important;
     }
 }
 </style>
