@@ -57,7 +57,7 @@ describe("InstalledList", () => {
         expect(names.at(1).text()).toBe("name_1");
         const links = wrapper.findAllComponents(GLink);
         expect(links.length).toBe(3);
-        const badge = links.at(1).find(".badge");
+        const badge = links.at(1).find(".g-badge");
         expect(badge.text()).toBe("Newer version available!");
         expect(wrapper.findAll("thead th").map((th) => th.text())).toContain("Tool Shed");
     });
